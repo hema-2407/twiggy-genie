@@ -1,0 +1,6 @@
+{
+  "name": "Twiggy Genie",
+  "description": "Full-stack AI food ordering platform with SQLite persistence, Streamable HTTP MCP server, dietary and allergen guardrails, explicit order confirmation, and real-time Gemini tool calling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
