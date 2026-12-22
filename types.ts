@@ -1,5 +1,7 @@
 export type DietType = 'veg' | 'jain' | 'eggetarian' | 'nonveg';
 
+export const VALID_DIETS: readonly DietType[] = ['veg', 'jain', 'eggetarian', 'nonveg'] as const;
+
 export type OrderStatus =
   | 'PLACED'
   | 'ACCEPTED'
@@ -8,7 +10,14 @@ export type OrderStatus =
   | 'DELIVERED'
   | 'CANCELLED';
 
-export type TabKey = 'discover' | 'assistant' | 'orders' | 'dataset' | 'developer';
+export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  PLACED: ['ACCEPTED', 'CANCELLED'],
+  ACCEPTED: ['PREPARING', 'CANCELLED'],
+  PREPARING: ['OUT_FOR_DELIVERY'],
+  OUT_FOR_DELIVERY: ['DELIVERED'],
+  DELIVERED: [],
+  CANCELLED: [],
+};
 
 export interface UserProfile {
   diet: DietType;
@@ -30,7 +39,7 @@ export interface SecurityFlag {
   excerpt: string;
 }
 
-export interface RestaurantItem {
+export interface Restaurant {
   id: string;
   name: string;
   city: string;
@@ -45,13 +54,11 @@ export interface RestaurantItem {
   supportsJain: boolean;
   isPureVeg: boolean;
   deliveryFee: number | null;
-  etaMinutes: number;
-  matchingDishCount: number;
-  estimatedDeliveryFee: number;
   securityFlags: SecurityFlag[];
+  rawMetadata: Record<string, unknown>;
 }
 
-export interface MenuDish {
+export interface Dish {
   id: string;
   restaurantId: string;
   name: string;
@@ -65,29 +72,8 @@ export interface MenuDish {
   prepTimeMinutes: number | null;
   spiceLevel: string;
   calories: number | null;
-  allowedForProfile: boolean;
-  blockedReasons: string[];
-  allergenConflicts: string[];
   securityFlags: SecurityFlag[];
-}
-
-export interface RestaurantMenuResponse {
-  restaurant: RestaurantItem & {
-    etaBreakdown: {
-      prepMinutes: number;
-      distanceKm: number;
-      travelMinutes: number;
-      dispatchBufferMinutes: number;
-    };
-  };
-  profileApplied: {
-    diet: DietType;
-    allergens: string[];
-    budget: number;
-  };
-  dishes: MenuDish[];
-  totalDishCount: number;
-  compatibleDishCount: number;
+  rawMetadata: Record<string, unknown>;
 }
 
 export interface CartItemView {
@@ -180,6 +166,16 @@ export interface OrderRecord {
   cancellationReason: string | null;
 }
 
+export interface DatasetIntent {
+  id: string;
+  prompt: string;
+  expectedTool?: string;
+  profile?: Partial<UserProfile>;
+  constraints?: Record<string, unknown>;
+  category?: string;
+  raw: Record<string, unknown>;
+}
+
 export interface DatasetStatus {
   loaded: boolean;
   restaurantCount: number;
@@ -195,50 +191,4 @@ export interface DatasetStatus {
     notes: string;
   }>;
   lastImportedAt: string | null;
-}
-
-export interface DatasetIntent {
-  id: string;
-  prompt: string;
-  expectedTool?: string;
-  profile?: Partial<UserProfile>;
-  category?: string;
-}
-
-export interface ToolActivity {
-  name: string;
-  args: Record<string, unknown>;
-  status: 'running' | 'ok' | 'error';
-  durationMs?: number;
-  summary?: string;
-  error?: string;
-}
-
-export interface ChatMessage {
-  role: 'user' | 'assistant';
-  text: string;
-  timestamp: string;
-  toolCalls?: ToolActivity[];
-  preview?: OrderPreviewResult | null;
-  placedOrder?: OrderRecord | null;
-  error?: string | null;
-}
-
-export interface McpToolInfo {
-  name: string;
-  description: string;
-  requiresConfirmation: boolean;
-  inputSummary: string;
-}
-
-export interface HealthInfo {
-  ok: boolean;
-  service: string;
-  datasetLoaded: boolean;
-  restaurantCount: number;
-  dishCount: number;
-  intentCount: number;
-  aiConfigured: boolean;
-  model: string;
-  highValueThreshold: number;
 }
